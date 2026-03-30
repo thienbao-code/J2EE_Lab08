@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa hàng công nghệ</title>
+    <style>
+        :root {
+            --bg: #f4efe8;
+            --surface: rgba(255, 252, 247, 0.86);
+            --panel: #fffdfa;
+            --ink: #20303c;
+            --muted: #637381;
+            --line: rgba(32, 48, 60, 0.1);
+            --accent: #cf6d36;
+            --accent-deep: #98461d;
+            --accent-soft: #ffe8d9;
+            --teal: #1f6c74;
+            --shadow: 0 28px 80px rgba(70, 44, 28, 0.14);
+            --radius-xl: 30px;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(207, 109, 54, 0.15), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(31, 108, 116, 0.15), transparent 26%),
+                linear-gradient(180deg, #f9f5ef 0%, #f0e9df 100%);
+        }
+
+        h1, h2, h3 {
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 28px auto 40px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(255, 250, 243, 0.95), rgba(250, 238, 225, 0.88));
+            border: 1px solid rgba(207, 109, 54, 0.16);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            padding: 34px;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            pointer-events: none;
+        }
+
+        .hero::before {
+            width: 260px;
+            height: 260px;
+            right: -60px;
+            top: -80px;
+            background: radial-gradient(circle, rgba(207, 109, 54, 0.2), transparent 66%);
+        }
+
+        .hero::after {
+            width: 220px;
+            height: 220px;
+            left: -40px;
+            bottom: -80px;
+            background: radial-gradient(circle, rgba(31, 108, 116, 0.18), transparent 65%);
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent-deep);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            max-width: 10ch;
+            line-height: 0.96;
+            font-size: clamp(2.4rem, 4vw, 4.8rem);
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 58ch;
+            color: var(--muted);
+            line-height: 1.75;
+            font-size: 1.02rem;
+        }
+
+        .message {
+            min-width: 250px;
+            max-width: 320px;
+            background: rgba(31, 108, 116, 0.12);
+            border: 1px solid rgba(31, 108, 116, 0.16);
+            color: var(--teal);
+            border-radius: 18px;
+            padding: 16px 18px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(32, 48, 60, 0.08);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .stat strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--accent-deep);
+            font-size: 1.8rem;
+        }
+
+        .stat span {
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.9fr);
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+            padding: 24px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .panel-head h2 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .panel-head p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        input, select, button {
+            font: inherit;
+        }
+
+        input, select {
+            width: 100%;
+            border: 1px solid rgba(32, 48, 60, 0.12);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.88);
+            padding: 13px 14px;
+            color: var(--ink);
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 14px;
+            padding: 13px 18px;
+            background: linear-gradient(135deg, var(--accent), #dc8d60);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 26px rgba(207, 109, 54, 0.26);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 30px rgba(207, 109, 54, 0.3);
+        }
+
+        .btn.alt {
+            background: #fff;
+            color: var(--ink);
+            border: 1px solid rgba(32, 48, 60, 0.12);
+            box-shadow: none;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 390px;
+            background: var(--panel);
+            border: 1px solid rgba(32, 48, 60, 0.08);
+            border-radius: 24px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(54, 34, 21, 0.12);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .product-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px;
+        }
+
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            border-radius: 999px;
+            padding: 7px 12px;
+            background: rgba(31, 108, 116, 0.1);
+            color: var(--teal);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .product-card h3 {
+            margin: 0;
+            font-size: 1.28rem;
+            line-height: 1.25;
+        }
+
+        .product-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 0.97rem;
+        }
+
+        .price {
+            margin-top: auto;
+            color: var(--accent-deep);
+            font-size: 1.28rem;
+            font-weight: 800;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 92px 1fr;
+            gap: 10px;
+        }
+
+        .empty {
+            padding: 38px 22px;
+            text-align: center;
+            border: 1px dashed rgba(32, 48, 60, 0.14);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .pager {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .pager a {
+            text-decoration: none;
+        }
+
+        .pager span {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .cart-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 74px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(32, 48, 60, 0.08);
+            border-radius: 18px;
+            padding: 14px;
+        }
+
+        .cart-thumb {
+            width: 74px;
+            height: 74px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .cart-item strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+
+        .cart-item span {
+            display: block;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.95rem;
+        }
+
+        .line-total {
+            color: var(--accent-deep);
+            font-size: 1.08rem;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .cart-summary {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(207, 109, 54, 0.12), rgba(31, 108, 116, 0.08));
+        }
+
+        .cart-summary .total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .cart-summary .total span {
+            color: var(--muted);
+        }
+
+        .cart-summary .total strong {
+            color: var(--accent-deep);
+            font-size: 1.9rem;
+        }
+
+        .checkout {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .checkout p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        @media (max-width: 920px) {
+            .hero-top,
+            .layout {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .filters,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .shell {
+                width: min(100% - 18px, 1180px);
+                margin-top: 14px;
+            }
+
+            .hero,
+            .panel {
+                padding: 18px;
+                border-radius: 24px;
+            }
+
+            .products {
+                grid-template-columns: 1fr;
+            }
+
+            .add-form {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-item {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-thumb {
+                width: 100%;
+                height: 160px;
+            }
+
+            .line-total {
+                text-align: left;
+            }
+
+            .pager {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <section class="hero">
+        <div class="hero-top">
+            <div>
+                <span class="eyebrow">Cửa hàng công nghệ</span>
+                <h1>Mua sắm trực quan, dễ nhìn và rõ ràng.</h1>
+                <p>Tìm kiếm sản phẩm theo tên, lọc theo danh mục, sắp xếp theo giá và đặt hàng ngay trên cùng một giao diện tiếng Việt đầy đủ dấu. Mỗi thẻ sản phẩm đều có hình ảnh để bài demo sinh động hơn.</p>
+            </div>
+            <div class="message" th:if="${message}" th:text="${message}"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <strong th:text="${#lists.size(products)}">0</strong>
+                <span>Sản phẩm trên trang hiện tại</span>
+            </div>
+            <div class="stat">
+                <strong th:text="${#lists.size(cartItems)}">0</strong>
+                <span>Mặt hàng đang có trong giỏ</span>
+            </div>
+            <div class="stat">
+                <strong th:text="${totalPages}">1</strong>
+                <span>Tổng số trang kết quả</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="layout">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Danh sách sản phẩm</h2>
+                    <p>Bạn có thể tìm kiếm, lọc danh mục, sắp xếp theo giá và chuyển trang ngay tại đây.</p>
+                </div>
+            </div>
+
+            <form method="get" th:action="@{/cart}" class="filters">
+                <input type="text" name="keyword" placeholder="Nhập tên sản phẩm..." th:value="${keyword}">
+                <select name="category">
+                    <option value="">Tất cả danh mục</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == category}"></option>
+                </select>
+                <select name="sort">
+                    <option value="">Sắp xếp mặc định</option>
+                    <option value="priceAsc" th:selected="${sort == 'priceAsc'}">Giá tăng dần</option>
+                    <option value="priceDesc" th:selected="${sort == 'priceDesc'}">Giá giảm dần</option>
+                </select>
+                <button class="btn" type="submit">Áp dụng</button>
+            </form>
+
+            <div class="products" th:if="${!products.isEmpty()}">
+                <article class="product-card" th:each="product : ${products}">
+                    <img class="product-image" th:src="${product.imageUrl()}" th:alt="${product.name()}">
+                    <div class="product-content">
+                        <span class="category-badge" th:text="${product.category()}"></span>
+                        <div>
+                            <h3 th:text="${product.name()}"></h3>
+                            <p th:text="${product.description()}"></p>
+                        </div>
+                        <div class="price" th:text="${#numbers.formatDecimal(product.price(), 0, 'COMMA', 0, 'POINT')} + ' VND'"></div>
+                        <form method="post" th:action="@{/cart/add}" class="add-form">
+                            <input type="hidden" name="productId" th:value="${product.id()}">
+                            <input type="number" name="quantity" value="1" min="1">
+                            <button class="btn" type="submit">Thêm vào giỏ</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty" th:if="${products.isEmpty()}">
+                Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
+            </div>
+
+            <div class="pager">
+                <a class="btn alt" th:if="${currentPage > 0}"
+                   th:href="@{/cart(keyword=${keyword},category=${category},sort=${sort},page=${currentPage - 1})}">Trang trước</a>
+                <span th:text="'Trang ' + (${currentPage} + 1) + ' / ' + ${totalPages}"></span>
+                <a class="btn alt" th:if="${currentPage + 1 < totalPages}"
+                   th:href="@{/cart(keyword=${keyword},category=${category},sort=${sort},page=${currentPage + 1})}">Trang sau</a>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Giỏ hàng</h2>
+                    <p>Sản phẩm được lưu trong session, có số lượng và tự tính tổng tiền.</p>
+                </div>
+            </div>
+
+            <div class="cart-list" th:if="${!cartItems.isEmpty()}">
+                <div class="cart-item" th:each="item : ${cartItems}">
+                    <img class="cart-thumb" th:src="${item.product.imageUrl()}" th:alt="${item.product.name()}">
+                    <div>
+                        <strong th:text="${item.product.name()}"></strong>
+                        <span th:text="'Giá: ' + ${#numbers.formatDecimal(item.product.price(), 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+                        <span th:text="'Số lượng: ' + ${item.quantity}"></span>
+                    </div>
+                    <div class="line-total" th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'COMMA', 0, 'POINT')} + ' VND'"></div>
+                </div>
+            </div>
+
+            <div class="empty" th:if="${cartItems.isEmpty()}">
+                Giỏ hàng đang trống. Hãy thêm một vài sản phẩm để tiếp tục demo chức năng đặt hàng.
+            </div>
+
+            <div class="cart-summary">
+                <div class="total">
+                    <span>Tổng tiền</span>
+                    <strong th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'"></strong>
+                </div>
+
+                <form class="checkout" method="post" th:action="@{/cart/checkout}" th:if="${!cartItems.isEmpty()}">
+                    <p>Nhập tên tài khoản để lưu thông tin người đặt. Nếu để trống, hệ thống sẽ gán là khách vãng lai.</p>
+                    <input type="text" name="account" placeholder="Nhập tài khoản, ví dụ: thien123">
+                    <button class="btn" type="submit">Đặt hàng ngay</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</div>
+</body>
+</html>
